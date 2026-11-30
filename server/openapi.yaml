@@ -134,6 +134,7 @@ paths:
                       next_gc_bytes: {type: integer}
                       limit_bytes: {type: integer, description: GOMEMLIMIT, 0 when none.}
                       container_limit_bytes: {type: integer, description: The cgroup memory limit, 0 when none.}
+                      container_used_bytes: {type: integer, description: Memory the cgroup uses without reclaimable file cache, 0 outside a cgroup.}
                       gc_cycles: {type: integer}
                   storage:
                     oneOf:

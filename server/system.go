@@ -29,6 +29,7 @@ type memoryView struct {
 	NextGC    uint64 `json:"next_gc_bytes"`
 	Limit     uint64 `json:"limit_bytes"`
 	Container int64  `json:"container_limit_bytes"`
+	Used      int64  `json:"container_used_bytes"`
 	GCCycles  uint64 `json:"gc_cycles"`
 }
 
@@ -49,7 +50,7 @@ func readMemory() memoryView {
 	if v[3] == math.MaxInt64 {
 		v[3] = 0
 	}
-	return memoryView{Total: v[0], Heap: v[1], NextGC: v[2], Limit: v[3], GCCycles: v[4], Container: cgroup.MemoryLimit()}
+	return memoryView{Total: v[0], Heap: v[1], NextGC: v[2], Limit: v[3], GCCycles: v[4], Container: cgroup.MemoryLimit(), Used: cgroup.MemoryUsage()}
 }
 
 func (s *Server) system(w http.ResponseWriter, r *http.Request, _ principal) error {
