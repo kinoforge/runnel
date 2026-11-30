@@ -88,7 +88,20 @@ func (s *Store) DropEvents(ns string, seq int64) error {
 }
 
 func (s *Store) dropEvents(ns string, seq int64) error {
-	return s.db.DeleteRange(prefix(kEvent, ns, 0), eventKey(ns, seq+1), pebble.NoSync)
+	from, ok := s.dropped[ns]
+	if ok && seq <= from {
+		return nil
+	}
+	lo := prefix(kEvent, ns, 0)
+	if ok {
+		lo = eventKey(ns, from+1)
+	}
+	// Overlapping range deletes fragment into quadratic memory in pebble's memtable.
+	if err := s.db.DeleteRange(lo, eventKey(ns, seq+1), pebble.NoSync); err != nil {
+		return err
+	}
+	s.dropped[ns] = seq
+	return nil
 }
 
 // LastEvents returns, by namespace, the newest sequence number moved here.

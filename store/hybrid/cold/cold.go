@@ -77,8 +77,9 @@ type Count struct {
 // Store is a cold store. Reads run concurrently; writes take turns, since
 // each one reads the records it replaces to keep the counts right.
 type Store struct {
-	db *pebble.DB
-	mu sync.Mutex
+	db      *pebble.DB
+	mu      sync.Mutex
+	dropped map[string]int64
 }
 
 // Open opens or creates the store in dir.
@@ -100,7 +101,7 @@ func Open(dir string, o Options) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cold: %w", err)
 	}
-	return &Store{db: db}, nil
+	return &Store{db: db, dropped: map[string]int64{}}, nil
 }
 
 // Put writes jobs, replacing any stored under the same ids, and returns how
