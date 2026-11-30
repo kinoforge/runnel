@@ -68,7 +68,7 @@ func (finishedObserver) Started(*Job) {}
 
 func (f finishedObserver) Finished(*Job, Outcome, time.Duration) { f <- time.Now() }
 
-func runDown(t *testing.T, src *downSource, obs finishedObserver) (time.Time, context.CancelFunc) {
+func runDown(t *testing.T, src *downSource, obs finishedObserver) time.Time {
 	t.Helper()
 	src.job = &Job{ID: NewID(), Queue: "q", Kind: "k", MaxAttempts: 3}
 	w := NewSourceWorker(src, WorkerConfig{Queues: []string{"q"}, Concurrency: 1, Lease: minLease, PollInterval: 5 * time.Millisecond, ShutdownTimeout: time.Second, Observer: obs})
@@ -83,7 +83,7 @@ func runDown(t *testing.T, src *downSource, obs finishedObserver) (time.Time, co
 			t.Errorf("run: %v", err)
 		}
 	})
-	return start, cancel
+	return start
 }
 
 func TestFinishRetriesWhileTheLeaseLives(t *testing.T) {
@@ -109,7 +109,7 @@ func TestFinishGivesUpWhenTheLeaseWouldEnd(t *testing.T) {
 	spec.Rule(t, "L06")
 	src := &downSource{done: make(chan Outcome, 1), finishFn: func(int) error { return errDown }}
 	obs := make(finishedObserver, 1)
-	start, _ := runDown(t, src, obs)
+	start := runDown(t, src, obs)
 	select {
 	case at := <-obs:
 		took := at.Sub(start)
