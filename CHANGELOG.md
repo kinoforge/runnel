@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.0.4-beta.5] - 2026-11-30
+
+### Fixed
+
+- A Go worker that cannot report a job's outcome keeps trying until the job's lease would end, a heartbeat says the job was lost, or the server refuses the outcome. Before, it gave up after six tries, about 13 seconds, so a server restart that took longer made a finished job run again. An outcome the server refuses as invalid, missing or final is no longer retried.
+
 ## [0.0.4-beta.4] - 2026-11-30
 
 ### Added
@@ -201,7 +207,8 @@ First release, for trying Runnel out. The model is settled; the API may still ch
 - Prometheus metrics, OpenAPI 3.1 document at `/openapi.yaml`, `runnel bench`, and signed multi-platform releases with SBOMs.
 - SPEC.md, every rule with an ID and the tests that check it; DESIGN.md, the decisions behind them; RUNBOOK.md, how to operate it.
 
-[Unreleased]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.4...HEAD
+[Unreleased]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.5...HEAD
+[0.0.4-beta.5]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.4...v0.0.4-beta.5
 [0.0.4-beta.4]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.3...v0.0.4-beta.4
 [0.0.4-beta.3]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.2...v0.0.4-beta.3
 [0.0.4-beta.2]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.1...v0.0.4-beta.2

@@ -19,7 +19,6 @@ const (
 	defaultShutdownTimeout = 30 * time.Second
 	claimRetryMin          = 100 * time.Millisecond
 	claimRetryMax          = 30 * time.Second
-	finishTries            = 6
 	finishRetryMin         = 200 * time.Millisecond
 	gatherShare            = 4
 	gatherWait             = 2 * time.Millisecond
@@ -45,6 +44,7 @@ type inflight struct {
 	job    *Job
 	cancel context.CancelCauseFunc
 	lost   atomic.Bool
+	until  atomic.Int64
 }
 
 // Worker claims jobs from a source and runs them with its handlers, heartbeating
@@ -240,6 +240,7 @@ func (w *Worker) unreserve(n int) {
 func (w *Worker) track(base context.Context, j *Job) (*inflight, context.Context) {
 	jctx, cancel := context.WithCancelCause(base)
 	r := &inflight{job: j, cancel: cancel}
+	r.until.Store(time.Now().Add(w.cfg.Lease).UnixNano())
 	w.mu.Lock()
 	if old := w.runs[j.ID]; old != nil {
 		old.lost.Store(true)
@@ -288,22 +289,32 @@ func (w *Worker) execute(base, jctx context.Context, r *inflight) {
 	o := Classify(ctx, work, err)
 	done := orig.Clone()
 	done.Payload, done.Meta, done.Result = work.Payload, work.Meta, work.Result
-	fin := context.WithoutCancel(base)
-	pause := finishRetryMin
-	for i := range finishTries {
-		ferr := w.src.Finish(fin, w.cfg.ID, done, o)
-		if ferr == nil || errors.Is(ferr, ErrConflict) {
-			if ferr != nil {
-				w.log.Warn("runnel: job changed while running, result dropped", "job", orig.ID)
-			}
-			break
-		}
-		w.log.Error("runnel: finishing job failed", "job", orig.ID, "try", i+1, "err", ferr)
-		sleepCtx(fin, pause)
-		pause *= 2
-	}
+	w.report(base, r, done, o)
 	if w.cfg.Observer != nil {
 		w.cfg.Observer.Finished(done, o, time.Since(began))
+	}
+}
+
+func (w *Worker) report(base context.Context, r *inflight, done *Job, o Outcome) {
+	fin := context.WithoutCancel(base)
+	pause := finishRetryMin
+	for try := 1; ; try++ {
+		err := w.src.Finish(fin, w.cfg.ID, done, o)
+		switch {
+		case err == nil:
+			return
+		case errors.Is(err, ErrConflict), errors.Is(err, ErrFinal), errors.Is(err, ErrNotFound), errors.Is(err, ErrInvalid):
+			w.log.Warn("runnel: outcome refused, result dropped", "job", done.ID, "err", err)
+			return
+		}
+		left := time.Until(time.Unix(0, r.until.Load()))
+		if r.lost.Load() || left <= 0 || base.Err() != nil {
+			w.log.Error("runnel: finishing job failed, result dropped", "job", done.ID, "tries", try, "err", err)
+			return
+		}
+		w.log.Error("runnel: finishing job failed", "job", done.ID, "try", try, "err", err)
+		sleepCtx(base, min(pause, left))
+		pause = min(pause*2, w.cfg.Lease/3)
 	}
 }
 
@@ -325,6 +336,7 @@ func (w *Worker) heartbeat(ctx context.Context, stop <-chan struct{}, done chan<
 			continue
 		}
 		hctx, cancel := context.WithTimeout(ctx, w.cfg.Lease/3)
+		until := time.Now().Add(w.cfg.Lease).UnixNano()
 		lost, err := w.src.Extend(hctx, w.cfg.ID, ids, w.cfg.Lease)
 		cancel()
 		if err != nil {
@@ -336,6 +348,11 @@ func (w *Worker) heartbeat(ctx context.Context, stop <-chan struct{}, done chan<
 			if r := w.runs[id]; r != nil && r == sent[id] {
 				r.lost.Store(true)
 				r.cancel(ErrLost)
+			}
+		}
+		for _, r := range sent {
+			if !r.lost.Load() {
+				r.until.Store(until)
 			}
 		}
 		w.mu.Unlock()

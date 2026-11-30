@@ -69,6 +69,7 @@ A job is `blocked` (waiting for other jobs), `waiting`, `running`, `polling` (an
 - **L03** The maintainer never takes back a job whose lease is still live.
 - **L04** Every write of a job is checked against the version it was read at. A writer holding an older version, such as a worker that lost its lease, changes nothing.
 - **L05** A worker that loses a job cancels the handler's context with `ErrLost`, so `Cancelled(ctx)` is true, and drops its result.
+- **L06** A worker that cannot report a job's outcome keeps trying, with a growing pause of up to a third of its lease, and keeps heartbeating the job meanwhile. It gives up when the job's lease would have ended since the last heartbeat that reached the server, when a heartbeat reports the job lost, or when the server refuses the outcome for good: invalid, not found, final or changed.
 
 ## Outcomes (O)
 
