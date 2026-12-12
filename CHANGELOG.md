@@ -13,6 +13,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Security
 
 - Built with Go 1.27.5, which fixes six standard library bugs found by govulncheck, among them excessive allocations in JSON and in media type parsing in `net/http`.
+- `golang.org/x/net` 0.64.0 fixes GO-2026-7051 in host name handling, reached by callback deliveries.
 
 ## [0.0.4-beta.5] - 2026-11-30
 
