@@ -46,6 +46,7 @@ A job is `blocked` (waiting for other jobs), `waiting`, `running`, `polling` (an
 - **F04** A flow enqueues all its steps in one call. A step that waits on an unknown step, a cycle, or a flow without steps or with more than 1000 is `ErrInvalid`. A flow enqueued again after a try that failed gives each step its dependencies once.
 - **F05** A flow step whose unique key is taken becomes the job holding it, and the steps after it wait on that job.
 - **F06** A step's handler reads the jobs it depended on, with their results, through `Dependencies(ctx)`.
+- **F07** The Go remote client enqueues a flow over HTTP with `EnqueueFlow`, under the same rules as the library: it answers each step's id, or the job holding its unique key, by step name.
 
 ## Claiming (C)
 

@@ -15,6 +15,8 @@ ids, err := c.EnqueueFlow(ctx, runnel.NewFlow().
 	Add("publish", publish, "fetch", "resize"))
 ```
 
+`c` is a `*runnel.Client` on a store, or a `*remote.Client` talking to a Runnel server. Both take the same flow and answer the same way.
+
 A step reads the results of the steps before it:
 
 ```go

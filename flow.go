@@ -21,7 +21,26 @@ type flowStep struct {
 	origDeps []string
 }
 
+type FlowStep struct {
+	Name  string
+	Job   *Job
+	After []string
+}
+
 func NewFlow() *Flow { return &Flow{names: map[string]int{}} }
+
+func (f *Flow) Steps() ([]FlowStep, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	out := make([]FlowStep, 0, len(f.steps))
+	for _, s := range f.steps {
+		j := s.job.Clone()
+		j.DependsOn = slices.Clone(s.origDeps)
+		out = append(out, FlowStep{Name: s.name, Job: j, After: slices.Clone(s.after)})
+	}
+	return out, nil
+}
 
 // Add adds a step named name that waits for the steps in after. Errors are
 // reported by EnqueueFlow.
