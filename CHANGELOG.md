@@ -10,6 +10,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - `remote.Client.EnqueueFlow` enqueues a flow on a Runnel server, with the same steps and answer as the library's `EnqueueFlow`. `Flow.Steps` lists a flow's steps.
 
+### Security
+
+- Built with Go 1.27.5, which fixes six standard library bugs found by govulncheck, among them excessive allocations in JSON and in media type parsing in `net/http`.
+
 ## [0.0.4-beta.5] - 2026-11-30
 
 ### Fixed
