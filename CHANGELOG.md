@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.0.4-beta.8] - 2026-12-14
+
+### Fixed
+
+- `If-Match` accepts the weak form `W/` of a setting's own tag. A proxy that compresses answers, such as Traefik with `compress`, weakens the tags it passes on, so every conditional write through it was refused with 412, and the remote client's `UpdatePool` and `UpdateQueue` started again without end.
+
 ## [0.0.4-beta.7] - 2026-12-14
 
 ### Added
@@ -224,7 +230,8 @@ First release, for trying Runnel out. The model is settled; the API may still ch
 - Prometheus metrics, OpenAPI 3.1 document at `/openapi.yaml`, `runnel bench`, and signed multi-platform releases with SBOMs.
 - SPEC.md, every rule with an ID and the tests that check it; DESIGN.md, the decisions behind them; RUNBOOK.md, how to operate it.
 
-[Unreleased]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.7...HEAD
+[Unreleased]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.8...HEAD
+[0.0.4-beta.8]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.7...v0.0.4-beta.8
 [0.0.4-beta.7]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.6...v0.0.4-beta.7
 [0.0.4-beta.6]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.5...v0.0.4-beta.6
 [0.0.4-beta.5]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.4...v0.0.4-beta.5
