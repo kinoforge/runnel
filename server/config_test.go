@@ -18,9 +18,9 @@ import (
 const mergePatch = "application/merge-patch+json"
 
 type answer struct {
-	code int
-	tag  string
-	body map[string]any
+	code       int
+	tag, cache string
+	body       map[string]any
 }
 
 func ask(t *testing.T, srv *httptest.Server, method, path, body string, header ...string) answer {
@@ -37,7 +37,7 @@ func ask(t *testing.T, srv *httptest.Server, method, path, body string, header .
 	defer resp.Body.Close()
 	out := map[string]any{}
 	_ = json.NewDecoder(resp.Body).Decode(&out)
-	return answer{code: resp.StatusCode, tag: resp.Header.Get("ETag"), body: out}
+	return answer{code: resp.StatusCode, tag: resp.Header.Get("ETag"), cache: resp.Header.Get("Cache-Control"), body: out}
 }
 
 func TestConfigETag(t *testing.T) {
@@ -48,8 +48,12 @@ func TestConfigETag(t *testing.T) {
 	if first.code != 200 || !strings.HasPrefix(first.tag, `"`) {
 		t.Fatalf("put %d tag %q", first.code, first.tag)
 	}
-	if got := ask(t, srv, "GET", p, ""); got.tag != first.tag {
+	got := ask(t, srv, "GET", p, "")
+	if got.tag != first.tag {
 		t.Fatalf("get tag %q, put tag %q", got.tag, first.tag)
+	}
+	if got.cache != "no-transform" || first.cache != "no-transform" {
+		t.Fatalf("Cache-Control %q on get, %q on put, want no-transform so a proxy keeps the tag strong", got.cache, first.cache)
 	}
 	second := ask(t, srv, "PUT", p, `{"name":"p","slots":3}`, "If-Match", first.tag)
 	if second.code != 200 || second.tag == first.tag {

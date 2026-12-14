@@ -120,6 +120,7 @@ func writeConfig(w http.ResponseWriter, v any) error {
 		return err
 	}
 	w.Header().Set("ETag", tag)
+	w.Header().Set("Cache-Control", "no-transform")
 	writeJSON(w, http.StatusOK, v)
 	return nil
 }
@@ -169,7 +170,7 @@ func (p preconditions) check(cur any, found bool) error {
 		}
 		tag = t
 	}
-	if p.hasMatch && (!found || !matches(p.match, tag, true)) {
+	if p.hasMatch && (!found || !matches(p.match, tag, false)) {
 		return runnel.ErrStale
 	}
 	if p.hasNoneMatch && found && matches(p.noneMatch, tag, true) {

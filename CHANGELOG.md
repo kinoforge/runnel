@@ -8,7 +8,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
-- `If-Match` accepts the weak form `W/` of a setting's own tag. A proxy that compresses answers, such as Traefik with `compress`, weakens the tags it passes on, so every conditional write through it was refused with 412, and the remote client's `UpdatePool` and `UpdateQueue` started again without end.
+- Settings answers that carry an `ETag` say `Cache-Control: no-transform`. A proxy that compresses answers, such as Cloudflare, weakened their tags, so every conditional write through it was refused with 412 and the remote client's `UpdatePool` and `UpdateQueue` started again without end. `If-Match` is still compared strongly.
 
 ## [0.0.4-beta.7] - 2026-12-14
 

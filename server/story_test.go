@@ -29,7 +29,7 @@ func askAs(t *testing.T, srv *httptest.Server, token, method, path, body string,
 	defer resp.Body.Close()
 	out := map[string]any{}
 	_ = json.NewDecoder(resp.Body).Decode(&out)
-	return answer{code: resp.StatusCode, tag: resp.Header.Get("ETag"), body: out}
+	return answer{code: resp.StatusCode, tag: resp.Header.Get("ETag"), cache: resp.Header.Get("Cache-Control"), body: out}
 }
 
 func background(t *testing.T, run func(context.Context) error) {
