@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.0.4-beta.7] - 2026-12-14
+
+### Added
+
+- `remote.Client.Events` reads a namespace's final-state events after a sequence number, as the library's `Client.Events` does, so a remote consumer can follow job endings without receiving callbacks.
+
 ## [0.0.4-beta.6] - 2026-12-12
 
 ### Added
@@ -218,7 +224,8 @@ First release, for trying Runnel out. The model is settled; the API may still ch
 - Prometheus metrics, OpenAPI 3.1 document at `/openapi.yaml`, `runnel bench`, and signed multi-platform releases with SBOMs.
 - SPEC.md, every rule with an ID and the tests that check it; DESIGN.md, the decisions behind them; RUNBOOK.md, how to operate it.
 
-[Unreleased]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.6...HEAD
+[Unreleased]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.7...HEAD
+[0.0.4-beta.7]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.6...v0.0.4-beta.7
 [0.0.4-beta.6]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.5...v0.0.4-beta.6
 [0.0.4-beta.5]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.4...v0.0.4-beta.5
 [0.0.4-beta.4]: https://github.com/kinoforge/runnel/compare/v0.0.4-beta.3...v0.0.4-beta.4
