@@ -169,7 +169,7 @@ func (p preconditions) check(cur any, found bool) error {
 		}
 		tag = t
 	}
-	if p.hasMatch && (!found || !matches(p.match, tag, false)) {
+	if p.hasMatch && (!found || !matches(p.match, tag, true)) {
 		return runnel.ErrStale
 	}
 	if p.hasNoneMatch && found && matches(p.noneMatch, tag, true) {

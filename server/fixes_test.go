@@ -204,6 +204,23 @@ func TestAnEmptyIfMatchIsAPrecondition(t *testing.T) {
 	}
 }
 
+func TestAWeakFormOfTheSettingsOwnTagMatches(t *testing.T) {
+	spec.Rule(t, "S19")
+	srv, _ := setup(t)
+	const pool = "/v1/ns/default/pools/gpu"
+	set := askAs(t, srv, admin, "PUT", pool, `{"name":"gpu","slots":2}`)
+	if set.code != 200 || !strings.HasPrefix(set.tag, `"`) {
+		t.Fatalf("set the pool: %d %q", set.code, set.tag)
+	}
+	paused := askAs(t, srv, admin, "PATCH", pool, `{"paused":true}`, "Content-Type", mergePatch, "If-Match", "W/"+set.tag)
+	if paused.code != 200 || paused.body["paused"] != true {
+		t.Fatalf("patch with the weak form of the current tag, as a compressing proxy passes it on: %d %v", paused.code, paused.body)
+	}
+	if got := askAs(t, srv, admin, "PATCH", pool, `{"paused":false}`, "Content-Type", mergePatch, "If-Match", "W/"+set.tag); got.code != 412 {
+		t.Fatalf("patch with the weak form of a stale tag: %d", got.code)
+	}
+}
+
 func TestRemoteClientDoesNotFollowRedirects(t *testing.T) {
 	spec.Rule(t, "S18")
 	var hit atomic.Bool
